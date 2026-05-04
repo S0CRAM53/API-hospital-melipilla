@@ -1,0 +1,91 @@
+# dashboard/models.py
+from django.db import models
+
+class Servicio(models.Model):
+    codigo = models.CharField(max_length=50, unique=True, help_text="Ej: OBS, UCI, UTI")
+    nombre = models.CharField(max_length=100, unique=True)
+    piso = models.CharField(max_length=50, blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.codigo} - {self.nombre}"
+
+class Cama(models.Model):
+    ESTADO_CHOICES = [
+        ('Disponible', 'Disponible'),
+        ('Ocupada', 'Ocupada'),
+        ('Bloqueada', 'Bloqueada'),
+        ('Limpieza', 'Limpieza'),
+    ]
+    NIVEL_CHOICES = [
+        ('Baja', 'Baja'),
+        ('Media', 'Media'),
+        ('Alta', 'Alta'),
+    ]
+
+    servicio = models.ForeignKey(Servicio, on_delete=models.CASCADE, related_name='camas')
+    codigo_cama = models.CharField(max_length=20, unique=True, help_text="Ej: CAMA-201")
+    estado = models.CharField(max_length=50, choices=ESTADO_CHOICES)
+    nivel_cuidado = models.CharField(max_length=20, choices=NIVEL_CHOICES, blank=True, null=True)
+    
+    # Datos del paciente
+    paciente_nombre = models.CharField(max_length=150, blank=True, null=True)
+    paciente_edad = models.IntegerField(blank=True, null=True)
+    paciente_peso = models.FloatField(blank=True, null=True)
+    
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.codigo_cama} ({self.estado})"
+
+class Indicador(models.Model):
+    nombre = models.CharField(max_length=150, unique=True)
+    formula = models.TextField(blank=True, null=True)
+    unidad = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.nombre
+
+class ValorIndicador(models.Model):
+    servicio = models.ForeignKey(Servicio, on_delete=models.CASCADE, related_name='valores_indicadores')
+    indicador = models.ForeignKey(Indicador, on_delete=models.CASCADE, related_name='valores')
+    anio = models.IntegerField(default=2025)
+    mes = models.IntegerField(help_text="0 = Anual, 1 al 12 = Meses exactos")
+    valor_calculado = models.FloatField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['servicio', 'indicador', 'anio', 'mes'], 
+                name='idx_unico_valor_calculado'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.indicador.nombre} - {self.servicio.codigo} ({self.mes}/{self.anio})"
+
+class GestionClinica(models.Model):
+    servicio = models.ForeignKey(Servicio, on_delete=models.CASCADE, related_name='gestion_clinica')
+    anio = models.IntegerField()
+    mes = models.IntegerField()
+    peso_grd = models.FloatField()
+    inliers_pct = models.FloatField()
+    outliers_pct = models.FloatField()
+    mortalidad_pct = models.FloatField()
+    estancias_evitables = models.IntegerField()
+    total_egresos = models.IntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['servicio', 'anio', 'mes'], 
+                name='idx_unico_gestion_clinica'
+            )
+        ]
+
+class ListaEspera(models.Model):
+    servicio = models.ForeignKey(Servicio, on_delete=models.SET_NULL, null=True, blank=True, related_name='listas_espera')
+    especialidad = models.CharField(max_length=100)
+    tipo_atencion = models.CharField(max_length=50, help_text="Urgencia o Electiva")
+    cantidad_pacientes = models.IntegerField()
+    dias_espera_promedio = models.IntegerField()
+    fecha_corte = models.DateField()
