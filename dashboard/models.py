@@ -120,3 +120,45 @@ class Egreso(models.Model):
 
     def __str__(self):
         return f"{self.nivel.nombre} - {self.mes}"
+
+
+class ServicioGrd(models.Model):
+    servicio = models.ForeignKey(Servicio, on_delete=models.CASCADE, related_name="grd_indicadores")
+    anio = models.IntegerField(default=2025)
+    egresos = models.IntegerField(default=0)
+    pct_egresos = models.FloatField(default=0)
+    peso_grd = models.FloatField(default=0)
+    inliers_pct = models.FloatField(default=0)
+    outliers_pct = models.FloatField(default=0)
+    mortalidad_pct = models.FloatField(default=0)
+    estada_media = models.FloatField(default=0)
+    em_norma = models.FloatField(default=0)
+    estada_inliers = models.FloatField(default=0)
+    emaf_inlier = models.FloatField(default=0)
+    emac_inlier = models.FloatField(default=0)
+    iema_inlier = models.FloatField(default=0)
+    if_inlier = models.FloatField(default=0)
+    ic_inlier = models.FloatField(default=0)
+    estancias_evitables = models.FloatField(default=0)
+    estada_outliers = models.FloatField(default=0)
+    outliers_stay_pct = models.FloatField(default=0)
+
+    class Meta:
+        unique_together = ["servicio", "anio"]
+
+    def __str__(self):
+        return f"GRD {self.servicio.codigo} - {self.anio}"
+
+
+class OportunidadHospitalizacion(models.Model):
+    servicio = models.ForeignKey(Servicio, on_delete=models.CASCADE, related_name="oportunidad_hospitalizacion", null=True, blank=True)
+    year = models.IntegerField()
+    month = models.IntegerField()
+    p1 = models.IntegerField()
+    p2 = models.IntegerField()
+
+    class Meta:
+        unique_together = ["year", "month"]
+
+    def __str__(self):
+        return f"Oportunidad {self.year}-{self.month:02d}"

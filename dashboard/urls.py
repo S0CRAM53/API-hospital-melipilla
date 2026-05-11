@@ -4,7 +4,8 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     ServicioViewSet, CamaViewSet, IndicadorViewSet, 
     ValorIndicadorViewSet, GestionClinicaViewSet, ListaEsperaViewSet,
-    NivelViewSet, EgresoViewSet, dashboard_kpi, importar_rem
+    NivelViewSet, EgresoViewSet, dashboard_kpi, importar_rem,
+    ServicioGrdViewSet, OportunidadHospitalizacionViewSet
 )
 
 router = DefaultRouter()
@@ -16,6 +17,8 @@ router.register(r'gestion-clinica', GestionClinicaViewSet)
 router.register(r'lista-espera', ListaEsperaViewSet)
 router.register(r'niveles', NivelViewSet)
 router.register(r'egresos', EgresoViewSet)
+router.register(r'servicios-grd', ServicioGrdViewSet)
+router.register(r'oportunidad-hospitalizacion', OportunidadHospitalizacionViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),

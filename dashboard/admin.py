@@ -1,6 +1,6 @@
 # dashboard/admin.py
 from django.contrib import admin
-from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso
+from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso, ServicioGrd, OportunidadHospitalizacion
 
 # Opcional: Esto hace que las listas se vean mucho mejor
 class CamaAdmin(admin.ModelAdmin):
@@ -25,3 +25,5 @@ admin.site.register(GestionClinica, GestionClinicaAdmin)
 admin.site.register(ListaEspera)
 admin.site.register(Nivel)
 admin.site.register(Egreso)
+admin.site.register(ServicioGrd)
+admin.site.register(OportunidadHospitalizacion)

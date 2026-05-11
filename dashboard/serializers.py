@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso
+from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso, ServicioGrd, OportunidadHospitalizacion
 
 class CamaSerializer(serializers.ModelSerializer):
     class Meta:
@@ -49,3 +49,18 @@ class NivelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Nivel
         fields = ['id', 'codigo', 'nombre', 'tipo', 'color', 'egresos']
+
+
+class ServicioGrdSerializer(serializers.ModelSerializer):
+    servicio_codigo = serializers.CharField(source='servicio.codigo', read_only=True)
+    servicio_nombre = serializers.CharField(source='servicio.nombre', read_only=True)
+
+    class Meta:
+        model = ServicioGrd
+        fields = '__all__'
+
+
+class OportunidadHospitalizacionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OportunidadHospitalizacion
+        fields = '__all__'

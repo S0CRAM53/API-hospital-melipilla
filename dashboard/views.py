@@ -4,11 +4,11 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.db.models import Sum
 from datetime import datetime
-from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso
+from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso, ServicioGrd, OportunidadHospitalizacion
 from .serializers import (
     ServicioSerializer, CamaSerializer, IndicadorSerializer, 
     ValorIndicadorSerializer, GestionClinicaSerializer, ListaEsperaSerializer,
-    NivelSerializer, EgresoSerializer
+    NivelSerializer, EgresoSerializer, ServicioGrdSerializer, OportunidadHospitalizacionSerializer
 )
 
 class ServicioViewSet(viewsets.ModelViewSet):
@@ -49,6 +49,18 @@ class EgresoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Egreso.objects.all()
     serializer_class = EgresoSerializer
     filterset_fields = ['nivel']
+
+
+class ServicioGrdViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = ServicioGrd.objects.all().select_related("servicio")
+    serializer_class = ServicioGrdSerializer
+    filterset_fields = ['servicio', 'anio']
+
+
+class OportunidadHospitalizacionViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = OportunidadHospitalizacion.objects.all()
+    serializer_class = OportunidadHospitalizacionSerializer
+    filterset_fields = ['year', 'month']
 
 
 @api_view(['GET'])
