@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     ServicioViewSet, CamaViewSet, IndicadorViewSet, 
     ValorIndicadorViewSet, GestionClinicaViewSet, ListaEsperaViewSet,
-    NivelViewSet, EgresoViewSet, dashboard_kpi
+    NivelViewSet, EgresoViewSet, dashboard_kpi, importar_rem
 )
 
 router = DefaultRouter()
@@ -20,4 +20,5 @@ router.register(r'egresos', EgresoViewSet)
 urlpatterns = [
     path('', include(router.urls)),
     path('dashboard/', dashboard_kpi, name='dashboard-kpi'),
+    path('importar-rem/', importar_rem, name='importar-rem'),
 ]

@@ -1,8 +1,9 @@
 # dashboard/views.py
-from rest_framework import viewsets
+from rest_framework import viewsets, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.db.models import Sum
+from datetime import datetime
 from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso
 from .serializers import (
     ServicioSerializer, CamaSerializer, IndicadorSerializer, 
@@ -87,3 +88,43 @@ def dashboard_kpi(request):
                 data["servicios_criticos"].append({"nombre": s.nombre, "ocupacion": pct})
 
     return Response(data)
+
+
+@api_view(["POST"])
+def importar_rem(request):
+    niveles_data = request.data.get("niveles", request.data if isinstance(request.data, list) else [])
+    if isinstance(niveles_data, dict) and "niveles" in request.data:
+        niveles_data = request.data["niveles"]
+
+    creados = 0
+    for item in niveles_data:
+        nivel, _ = Nivel.objects.get_or_create(
+            codigo=item["codigo"],
+            defaults={
+                "nombre": item["nombre"],
+                "tipo": item.get("nivel_cuidado", {}).get("tipo", "General"),
+                "color": item.get("nivel_cuidado", {}).get("color", "primary"),
+            },
+        )
+        for eg in item.get("egresos", []):
+            anio, mes = eg["mes"].split("-")
+            _, created = Egreso.objects.update_or_create(
+                nivel=nivel,
+                mes=datetime(int(anio), int(mes), 1),
+                defaults={
+                    "altas": eg["altas"],
+                    "traslados": eg["traslados"],
+                    "fallecidos": eg["fallecidos"],
+                    "dias_cama_disponibles": eg["dias_cama_disponibles"],
+                    "dias_cama_ocupados": eg["dias_cama_ocupados"],
+                    "dias_estada": eg["dias_estada"],
+                },
+            )
+            if created:
+                creados += 1
+
+    return Response({
+        "mensaje": "Importacion completada",
+        "niveles": Nivel.objects.count(),
+        "egresos": Egreso.objects.count(),
+    }, status=status.HTTP_201_CREATED)
