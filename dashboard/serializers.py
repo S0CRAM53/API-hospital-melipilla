@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera
+from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso
 
 class CamaSerializer(serializers.ModelSerializer):
     class Meta:
@@ -35,3 +35,17 @@ class ListaEsperaSerializer(serializers.ModelSerializer):
     class Meta:
         model = ListaEspera
         fields = '__all__'
+
+
+class EgresoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Egreso
+        fields = '__all__'
+
+
+class NivelSerializer(serializers.ModelSerializer):
+    egresos = EgresoSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Nivel
+        fields = ['id', 'codigo', 'nombre', 'tipo', 'color', 'egresos']

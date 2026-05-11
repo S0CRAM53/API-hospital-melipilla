@@ -89,3 +89,34 @@ class ListaEspera(models.Model):
     cantidad_pacientes = models.IntegerField()
     dias_espera_promedio = models.IntegerField()
     fecha_corte = models.DateField()
+
+
+class Nivel(models.Model):
+    codigo = models.CharField(max_length=10, unique=True)
+    nombre = models.CharField(max_length=200)
+    tipo = models.CharField(max_length=100, default="General")
+    color = models.CharField(max_length=50, default="primary")
+
+    class Meta:
+        ordering = ["codigo"]
+
+    def __str__(self):
+        return f"{self.nombre} ({self.codigo})"
+
+
+class Egreso(models.Model):
+    nivel = models.ForeignKey(Nivel, on_delete=models.CASCADE, related_name="egresos")
+    mes = models.DateField()
+    altas = models.IntegerField(default=0)
+    traslados = models.IntegerField(default=0)
+    fallecidos = models.IntegerField(default=0)
+    dias_cama_disponibles = models.IntegerField(default=0)
+    dias_cama_ocupados = models.IntegerField(default=0)
+    dias_estada = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ["nivel", "mes"]
+        unique_together = ["nivel", "mes"]
+
+    def __str__(self):
+        return f"{self.nivel.nombre} - {self.mes}"

@@ -1,9 +1,13 @@
 # dashboard/views.py
 from rest_framework import viewsets
-from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from django.db.models import Sum
+from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso
 from .serializers import (
     ServicioSerializer, CamaSerializer, IndicadorSerializer, 
-    ValorIndicadorSerializer, GestionClinicaSerializer, ListaEsperaSerializer
+    ValorIndicadorSerializer, GestionClinicaSerializer, ListaEsperaSerializer,
+    NivelSerializer, EgresoSerializer
 )
 
 class ServicioViewSet(viewsets.ModelViewSet):
@@ -33,3 +37,53 @@ class ListaEsperaViewSet(viewsets.ModelViewSet):
     queryset = ListaEspera.objects.all()
     serializer_class = ListaEsperaSerializer
     filterset_fields = ['servicio', 'especialidad', 'tipo_atencion']
+
+
+class NivelViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Nivel.objects.all().prefetch_related("egresos")
+    serializer_class = NivelSerializer
+
+
+class EgresoViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Egreso.objects.all()
+    serializer_class = EgresoSerializer
+    filterset_fields = ['nivel']
+
+
+@api_view(['GET'])
+def dashboard_kpi(request):
+    total = Nivel.objects.filter(codigo="0").prefetch_related("egresos").first()
+    data = {"ocupacion": 0, "total_egresos": 0, "servicios_criticos": []}
+
+    if total:
+        aggs = Egreso.objects.filter(nivel=total).aggregate(
+            disponibles=Sum("dias_cama_disponibles"),
+            ocupados=Sum("dias_cama_ocupados"),
+            total_altas=Sum("altas"),
+            total_fallecidos=Sum("fallecidos"),
+            total_traslados=Sum("traslados"),
+            total_dias_estada=Sum("dias_estada"),
+        )
+        disponibles = aggs["disponibles"] or 0
+        ocupados = aggs["ocupados"] or 0
+        altas = aggs["total_altas"] or 0
+        fallecidos = aggs["total_fallecidos"] or 0
+        traslados = aggs["total_traslados"] or 0
+        dias_estada = aggs["total_dias_estada"] or 0
+        total_egresos = altas + fallecidos + traslados
+
+        data["ocupacion"] = round((ocupados / disponibles * 100), 1) if disponibles else 0
+        data["total_egresos"] = total_egresos
+        data["promedio_estada"] = round((dias_estada / total_egresos), 1) if total_egresos else 0
+        data["tasa_letalidad"] = round((fallecidos / total_egresos * 100), 1) if total_egresos else 0
+
+        servicios = Nivel.objects.exclude(codigo="0").prefetch_related("egresos")
+        for s in servicios:
+            ocu = Egreso.objects.filter(nivel=s).aggregate(
+                d=Sum("dias_cama_disponibles"), o=Sum("dias_cama_ocupados")
+            )
+            pct = round((ocu["o"] or 0) / (ocu["d"] or 1) * 100, 1)
+            if pct > 90:
+                data["servicios_criticos"].append({"nombre": s.nombre, "ocupacion": pct})
+
+    return Response(data)
