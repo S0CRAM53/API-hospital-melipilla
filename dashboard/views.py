@@ -51,13 +51,13 @@ class EgresoViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_fields = ['nivel']
 
 
-class ServicioGrdViewSet(viewsets.ReadOnlyModelViewSet):
+class ServicioGrdViewSet(viewsets.ModelViewSet):
     queryset = ServicioGrd.objects.all().select_related("servicio")
     serializer_class = ServicioGrdSerializer
     filterset_fields = ['servicio', 'anio']
 
 
-class OportunidadHospitalizacionViewSet(viewsets.ReadOnlyModelViewSet):
+class OportunidadHospitalizacionViewSet(viewsets.ModelViewSet):
     queryset = OportunidadHospitalizacion.objects.all()
     serializer_class = OportunidadHospitalizacionSerializer
     filterset_fields = ['year', 'month']
