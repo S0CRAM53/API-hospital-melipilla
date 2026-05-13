@@ -5,6 +5,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from django.contrib.auth import authenticate, login, logout
 from django.db.models import Sum
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 from datetime import datetime
 from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso, ServicioGrd, OportunidadHospitalizacion
 from .serializers import (
@@ -13,6 +15,7 @@ from .serializers import (
     NivelSerializer, EgresoSerializer, ServicioGrdSerializer, OportunidadHospitalizacionSerializer
 )
 
+@csrf_exempt
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def login_view(request):
@@ -29,6 +32,12 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return Response({"mensaje": "Sesión cerrada"})
+
+
+@api_view(["GET"])
+def csrf_token_view(request):
+    from django.middleware.csrf import get_token
+    return Response({"csrfToken": get_token(request)})
 
 
 @api_view(["GET"])
