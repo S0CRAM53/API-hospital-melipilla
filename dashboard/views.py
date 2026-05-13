@@ -1,7 +1,9 @@
 # dashboard/views.py
 from rest_framework import viewsets, status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from django.contrib.auth import authenticate, login, logout
 from django.db.models import Sum
 from datetime import datetime
 from .models import Servicio, Cama, Indicador, ValorIndicador, GestionClinica, ListaEspera, Nivel, Egreso, ServicioGrd, OportunidadHospitalizacion
@@ -10,6 +12,31 @@ from .serializers import (
     ValorIndicadorSerializer, GestionClinicaSerializer, ListaEsperaSerializer,
     NivelSerializer, EgresoSerializer, ServicioGrdSerializer, OportunidadHospitalizacionSerializer
 )
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def login_view(request):
+    username = request.data.get("username")
+    password = request.data.get("password")
+    user = authenticate(username=username, password=password)
+    if user:
+        login(request, user)
+        return Response({"mensaje": "Sesión iniciada", "user": user.username})
+    return Response({"error": "Credenciales incorrectas"}, status=401)
+
+
+@api_view(["POST"])
+def logout_view(request):
+    logout(request)
+    return Response({"mensaje": "Sesión cerrada"})
+
+
+@api_view(["GET"])
+def me_view(request):
+    if request.user.is_authenticated:
+        return Response({"user": request.user.username})
+    return Response({"error": "No autenticado"}, status=401)
+
 
 class ServicioViewSet(viewsets.ModelViewSet):
     queryset = Servicio.objects.all()
